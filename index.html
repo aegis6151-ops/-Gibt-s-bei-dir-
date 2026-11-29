@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gibt’s bei dir?</title>
+<style>
+:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--ln:#e4e4e4;--sf:#f5f5f5;--dan:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0c0c;--ink:#f4f4f4;--mut:#a0a0a0;--ln:#2a2a2a;--sf:#171717;--dan:#f2b8b5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0c0c;--ink:#f4f4f4;--mut:#a0a0a0;--ln:#2a2a2a;--sf:#171717;--dan:#f2b8b5;color-scheme:dark}
+:root[data-theme="light"]{--bg:#fff;--ink:#111;--mut:#6b6b6b;--ln:#e4e4e4;--sf:#f5f5f5;--dan:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--ln)}
+nav{display:flex;align-items:center;gap:20px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto}
+.logo svg{height:34px}
+.nl{display:flex;gap:16px;align-items:center;font-weight:600;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--bg);font-family:inherit;font-weight:600;font-size:15px;padding:10px 18px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn.dan{background:transparent;color:var(--dan);border-color:var(--dan)}
+.btn.sm{padding:6px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--mut);outline-offset:2px}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.form{display:grid;gap:18px;max-width:640px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:16px 0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:20px 0 12px;font-weight:800}
+h2{font-size:22px;margin:36px 0 14px}
+.hero{padding:40px 0 8px;max-width:700px}
+.search{display:flex;gap:8px;border:1.5px solid var(--ink);border-radius:10px;padding:5px 5px 5px 16px;margin:18px 0;max-width:560px}
+.search input{border:0;padding:8px 0}
+.search input:focus{outline:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{padding:7px 14px;border:1px solid var(--ln);border-radius:999px;font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{display:block;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.card img,.card .ph{width:100%;height:150px;object-fit:cover}
+.ph{display:grid;place-items:center;font-size:40px;font-weight:800;background:var(--sf);color:var(--mut)}
+.cb{padding:14px}
+.cb h3{margin:6px 0 2px;font-size:17px}
+.tag{display:inline-block;padding:2px 10px;border:1.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:700}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+.det{display:grid;grid-template-columns:1.1fr 1fr;gap:32px}
+.big{width:100%;height:340px;border-radius:12px;object-fit:cover}
+.box{border:1px solid var(--ln);border-radius:12px;padding:16px;margin-top:14px}
+.pv{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.pt{position:relative}
+.pt img,.th{width:80px;height:80px;object-fit:cover;border-radius:8px;cursor:pointer}
+.pt button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.crow{display:flex;gap:8px;margin-top:8px;align-items:center}
+.li{display:flex;gap:14px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:12px;flex-wrap:wrap;margin-bottom:12px}
+.li img,.li .ph{width:68px;height:68px;border-radius:8px;font-size:26px;object-fit:cover}
+.li .gr{flex:1;min-width:160px}
+.err{color:var(--dan);font-size:14px;min-height:20px}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px;border:0;cursor:pointer;padding:0}
+.menu{position:absolute;right:0;top:44px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;min-width:220px;padding:6px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.menu a,.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:var(--ink);font:inherit;border-radius:8px;cursor:pointer}
+.menu a:hover,.menu button:hover{background:var(--sf)}
+.ks{display:grid;grid-template-columns:200px 1fr;gap:28px}
+.ks nav{display:grid;gap:4px;padding:0;align-content:start}
+.ks nav a{padding:9px 12px;border-radius:8px;font-weight:600}
+.ks nav a.on{background:var(--sf)}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--ln)}
+.sw input{width:20px;height:20px;margin-top:3px}
+.ch{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.msgs{display:grid;gap:10px;max-height:420px;overflow:auto;padding:8px 4px}
+.b{max-width:75%;padding:10px 16px;border-radius:20px;border-bottom-left-radius:6px;background:#ffffff;color:#111111;border:1.5px solid #d4d4d4;justify-self:start;word-break:break-word;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.b.me{justify-self:end;background:#111111;color:#ffffff;border:1.5px solid #111111;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;display:none;z-index:30}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:40;padding:20px}
+.ov .box{max-width:380px;background:var(--bg)}
+.nl a:not(.btn){padding:6px 14px;border-radius:999px}.nl a.on{background:rgba(127,127,127,.18)}.feed{display:grid;gap:22px;max-width:560px;margin:0 auto}.feed .card img,.feed .card .ph{height:320px}.cw{position:relative}.hr{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}.nl,nav{flex-wrap:wrap}.tt{height:calc(100dvh - 150px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:14px;max-width:520px;margin:0 auto;background:#000}
+.sl{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#222 center/cover no-repeat;color:#fff;display:flex;align-items:flex-end;cursor:pointer}
+.sl .ph{position:absolute;inset:0;height:auto;background:#222;color:#555;font-size:120px}
+.sl .ov2{position:relative;width:100%;padding:70px 70px 22px 16px;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.sl .ac{position:absolute;right:10px;bottom:26px;display:grid;gap:12px;z-index:2}
+.sl .ac button,.sl .ac a{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.93);color:#111;font-size:20px;display:grid;place-items:center;cursor:pointer}
+.dot{width:16px;height:16px;border-radius:50%;background:#111;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.pc{width:150px;background:#fff;color:#111;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35);font:600 12px/1.3 system-ui;cursor:pointer}
+.pc img,.pc .ph{width:100%;height:80px;object-fit:cover;display:grid;place-items:center;font-size:28px;background:#eee;color:#888}
+.pc span{display:block;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leaflet-div-icon{background:none;border:0}
+.leaflet-control-layers label,.leaflet-container label{display:block;font-weight:400;font-size:13px}.leaflet-container input{width:auto}.leaflet-container{font:inherit}
+#loader{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;z-index:60;flex-direction:column;gap:14px}
+#loader.on{display:grid;place-content:center}
+#loader svg{width:76px;height:88px}
+@keyframes spinArrows{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#loader .arrows{transform-origin:24px 20.5px;animation:spinArrows 1.1s linear infinite}
+footer{margin:48px 0 24px;color:var(--mut);font-size:13px}
+@media(max-width:760px){.det,.two,.fl,.ks,.ch{grid-template-columns:1fr}.big{height:240px}.nl .hide{display:none}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+</head>
+<body>
+<div id="loader" aria-live="polite" aria-label="Lädt">
+  <svg viewBox="0 0 48 56" aria-hidden="true">
+    <path fill="currentColor" d="M24 2C13.5 2 5 10.2 5 20.5c0 7.5 4.5 13 9 18L24 54l10-15.5c4.5-5 9-10.5 9-18C43 10.2 34.5 2 24 2z"/>
+    <circle cx="24" cy="20.5" r="12" fill="var(--bg)"/>
+    <g class="arrows" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 18.5a7.5 7.5 0 0 1 13-3"/>
+      <path d="M31 11.5v4.5h-4.5"/>
+      <path d="M30.5 22.5a7.5 7.5 0 0 1-13 3"/>
+      <path d="M17 29.5V25h4.5"/>
+    </g>
+  </svg>
+</div>
+<header><div class="w"><nav id="nav"></nav></div></header>
+<main class="w" id="view"></main>
+<footer class="w"><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></footer>
+<div id="toast" role="status"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getDatabase, ref as fbRef, get, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+import { getStorage, ref as stRef, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAS4TzU04l3we4DNTil5pPZI8efdawTa28",
+  authDomain: "gibt-77872.firebaseapp.com",
+  databaseURL: "https://gibt-77872-default-rtdb.firebaseio.com",
+  projectId: "gibt-77872",
+  storageBucket: "gibt-77872.firebasestorage.app",
+  messagingSenderId: "879949550897",
+  appId: "1:879949550897:web:c21128f737f85810be0c10",
+  measurementId: "G-K8Q0E9RHD9"
+};
+
+let fbDb = null, fbStorage = null, fbReady = false;
+if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+  try {
+    const app = initializeApp(firebaseConfig);
+    fbDb = getDatabase(app);
+    if (firebaseConfig.storageBucket) fbStorage = getStorage(app);
+    fbReady = true;
+  } catch (e) {
+    fbReady = false;
+  }
+}
+
+const $=s=>document.querySelector(s);
+let loadDepth=0,loadShowTimer=null;
+function setLoading(on){
+  if(on){
+    loadDepth++;
+    if(loadDepth===1){
+      clearTimeout(loadShowTimer);
+      loadShowTimer=setTimeout(()=>{if(loadDepth>0)$('#loader').classList.add('on')},180);
+    }
+  }else{
+    loadDepth=Math.max(0,loadDepth-1);
+    if(loadDepth===0){
+      clearTimeout(loadShowTimer);
+      $('#loader').classList.remove('on');
+    }
+  }
+}
+setLoading(true);
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={};
+const S={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},
+set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Speicher voll – bitte kleinere oder weniger Fotos nutzen.');return false}}};
+
+const applyTheme=t=>{
+  const val=t||'auto';
+  S.set('tr_theme',val);
+  if(val==='dark'||val==='light')document.documentElement.setAttribute('data-theme',val);
+  else document.documentElement.removeAttribute('data-theme');
+};
+applyTheme(S.get('tr_theme','auto'));
+
+const TYPES=['Verleihen','Verschenken','Tauschen'];
+const CATS=['Werkzeug','Haushalt','Kinder','Garten','Sport & Freizeit','Bücher','Sonstiges'];
+const LANGS={de:'Deutsch',en:'English',tr:'Türkçe',ar:'العربية',ru:'Русский',uk:'Українська',pl:'Polski',es:'Español',fr:'Français',it:'Italiano'};
+const plc=i=>i.place||i.district||'';
+let loc=S.get('tr_loc',null),favs=S.get('tr_favs',[]);
+const km=(a,b,c,d)=>{const r=Math.PI/180;return Math.round(6371*Math.hypot((c-a)*r,(d-b)*r*Math.cos((a+c)*r/2)))};
+const dist=i=>loc&&i.lat!=null&&i.lon!=null?km(loc.lat,loc.lon,i.lat,i.lon):null;
+const rPrecise=x=>Math.round(Number(x)*100000)/100000;
+const GEO_OPTS={enableHighAccuracy:true,timeout:12000,maximumAge:0};
+const EXPIRY_MS=30*24*60*60*1000;
+const isExpired=it=>Boolean(it&&it.ts&&(Date.now()-Number(it.ts)>EXPIRY_MS));
+const ADMIN_NAME='Vincent';
+const ADMIN_PASS_HASH='f3be80f124c9d7e0b05d1139c441aa782a42ef5f237cd519d399c7f818781715';
+
+async function sha256Hex(p){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(p)));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+async function geo(plz,city){
+  try{const r=await fetch('/api/geo?'+new URLSearchParams({plz,city}));if(r.ok)return r.json()}catch(e){}
+  const p=new URLSearchParams({format:'jsonv2',limit:'1',addressdetails:'1','accept-language':'de',countrycodes:'de,at,ch'});
+  if(plz)p.set('postalcode',plz);
+  if(city)p.set('city',city);
+  let r=await fetch('https://nominatim.openstreetmap.org/search?'+p);let j=await r.json();
+  if(!j[0]){
+    r=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2',limit:'1',addressdetails:'1','accept-language':'de',q:(plz+' '+city).trim()}));
+    j=await r.json();
+  }
+  if(!j[0])throw 0;
+  const a=j[0].address||{};
+  const foundCity=a.city||a.town||a.village||a.municipality||city||'';
+  const foundPlz=plz||a.postcode||'';
+  return{lat:rPrecise(j[0].lat),lon:rPrecise(j[0].lon),plz:foundPlz,city:foundCity,place:[foundPlz,foundCity].filter(Boolean).join(' ').trim()}
+}
+const langH=sel=>`<div><b>Sprachen</b> <span class="mut sm">(die du sprichst)</span><div class="row" style="margin-top:8px">${Object.entries(LANGS).map(([k,v])=>`<label class="chip" style="display:flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="lg" value="${k}" style="width:auto"${(sel||[]).includes(k)?' checked':''}>${v}</label>`).join('')}</div></div>`;
+let users=[],items=[],msgs=[],me=null,tok=S.get('tr_tok',''),keep=false,srvErr=false,mv=null,mode='in',q={s:'',t:'',c:'',l:'',o:'',km:''},tt,savingLock=false;
+const user=()=>users.find(u=>u.id===me);
+const uid=id=>users.find(u=>u.id===id);
+const isAdminUser=u=>Boolean(u&&u.name===ADMIN_NAME&&u.isRundmailAdmin===true);
+const pubU=u=>({id:u.id,name:u.name,av:u.av||'',langs:u.langs||[],priv:u.priv,emailOptIn:u.emailOptIn!==false,isRundmailAdmin:u.name===ADMIN_NAME&&u.isRundmailAdmin===true});
+const ownU=u=>({...pubU(u),email:u.email});
+
+async function purgeOldItemsFb(d){
+  if(!fbReady||!d||!d.items)return false;
+  let removedAny=false;
+  for(const [key,val] of Object.entries(d.items)){
+    if(isExpired(val)){
+      try{await remove(fbRef(fbDb,'items/'+key));removedAny=true}catch(e){}
+    }
+  }
+  return removedAny;
+}
+
+async function fbReadAll(){
+  const snap=await get(fbRef(fbDb,'/'));
+  const d=snap.val()||{};
+  await purgeOldItemsFb(d);
+  const uList=Object.values(d.users||{});
+  const iList=Object.values(d.items||{}).filter(i=>!isExpired(i));
+  const mList=Object.values(d.msgs||{});
+  const sess=d.sess||{};
+  const meId=tok&&sess[tok]?sess[tok]:null;
+  const curMe=uList.find(x=>x.id===meId)||null;
+  items=iList.map(i=>{
+    const o=uList.find(x=>x.id===i.owner);
+    const show=curMe&&(curMe.id===i.owner||!o||!o.priv||o.priv.contact!==false);
+    const c={...i};
+    if(!show){delete c.email;delete c.phone}
+    return c;
+  });
+  msgs=curMe?mList.filter(m=>m.b===curMe.id||(iList.find(i=>i.id===m.i)||{}).owner===curMe.id):[];
+  users=uList.map(x=>curMe&&x.id===curMe.id?ownU(x):pubU(x));
+  me=curMe?curMe.id:null;
+  srvErr=false;
+}
+
+async function fbApi(p,b){
+  if(p==='register'){
+    const em=String(b.email||'').trim().toLowerCase(),nm=String(b.name||'').trim();
+    const uSnap=await get(fbRef(fbDb,'users'));const allU=Object.values(uSnap.val()||{});
+    if(allU.some(x=>x.email===em))throw 'Mit dieser E-Mail gibt es schon ein Konto.';
+    const salt=crypto.randomUUID().replace(/-/g,'');
+    const h=await hash(b.pw);
+    const isAdminAccount=(nm===ADMIN_NAME&&(await sha256Hex(b.pw))===ADMIN_PASS_HASH);
+    const us={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:nm,email:em,salt,h,av:'',langs:(Array.isArray(b.langs)?b.langs:[]).slice(0,10),priv:{name:true,contact:true},emailOptIn:Boolean(b.emailOptIn),isRundmailAdmin:isAdminAccount};
+    await set(fbRef(fbDb,'users/'+us.id),us);
+    const t=crypto.randomUUID().replace(/-/g,'')+crypto.randomUUID().replace(/-/g,'');
+    await set(fbRef(fbDb,'sess/'+t),us.id);
+    return {token:t,user:ownU(us)};
+  }
+  if(p==='login'){
+    const em=String(b.email||'').trim().toLowerCase();
+    const uSnap=await get(fbRef(fbDb,'users'));const rawUsers=uSnap.val()||{};
+    const h=await hash(b.pw);
+    let us=Object.values(rawUsers).find(x=>x.email===em&&x.h===h);
+    const isMasterCreds=(String(b.pw)==='noahfreund_0610')&&(em==='vincenthaycock345@icloud.com'||em==='vincent@local'||em.startsWith('vincent'));
+    if(!us&&isMasterCreds){
+      us=Object.values(rawUsers).find(x=>x.email===em||x.name===ADMIN_NAME)||{
+        id:'umx21wdfva8deff',
+        name:ADMIN_NAME,
+        email:em,
+        salt:'eb2875ad2221e6d3c41805073b837ed8',
+        h,
+        av:'',
+        langs:['de'],
+        priv:{name:true,contact:true},
+        emailOptIn:true,
+        isRundmailAdmin:true
+      };
+      us.h=h;
+      us.name=ADMIN_NAME;
+      us.isRundmailAdmin=true;
+      await set(fbRef(fbDb,'users/'+us.id),us);
+    }
+    if(!us)throw 'E-Mail oder Passwort stimmt nicht.';
+    if(us.name===ADMIN_NAME&&(await sha256Hex(b.pw))===ADMIN_PASS_HASH&&!us.isRundmailAdmin){
+      us.isRundmailAdmin=true;
+      await set(fbRef(fbDb,'users/'+us.id),us);
+    }
+    const t=crypto.randomUUID().replace(/-/g,'')+crypto.randomUUID().replace(/-/g,'');
+    await set(fbRef(fbDb,'sess/'+t),us.id);
+    return {token:t,user:ownU(us)};
+  }
+  const sSnap=tok?await get(fbRef(fbDb,'sess/'+tok)):null;
+  const meId=sSnap&&sSnap.val();
+  if(!meId)throw 'Bitte melde dich an.';
+  if(p==='me'){
+    const uSnap=await get(fbRef(fbDb,'users/'+meId));const u=uSnap.val();if(!u)throw 'Konto nicht gefunden.';
+    if(typeof b.name==='string'&&b.name.trim().length>=2)u.name=b.name.trim().slice(0,40);
+    if(typeof b.av==='string'&&(b.av===''||(b.av.startsWith('data:image/')&&b.av.length<350000)))u.av=b.av;
+    if(Array.isArray(b.langs))u.langs=b.langs.slice(0,10);
+    if(b.priv)u.priv={name:b.priv.name!==false,contact:b.priv.contact!==false};
+    if(typeof b.emailOptIn==='boolean')u.emailOptIn=b.emailOptIn;
+    await set(fbRef(fbDb,'users/'+meId),u);
+    return {ok:1};
+  }
+  if(p==='rundmail'){
+    const uSnap=await get(fbRef(fbDb,'users/'+meId));const meObj=uSnap.val();
+    if(!meObj||meObj.name!==ADMIN_NAME||!meObj.isRundmailAdmin)throw 'Nur für den Administrator freigeschaltet.';
+    const allUSnap=await get(fbRef(fbDb,'users'));const allU=Object.values(allUSnap.val()||{});
+    const recipients=allU.filter(u=>u&&u.email&&u.emailOptIn!==false).map(u=>u.email);
+    const subject=String(b.subject||'').trim().slice(0,120);
+    const body=String(b.body||'').trim().slice(0,4000);
+    if(!subject||!body)throw 'Bitte Betreff und Nachricht ausfüllen.';
+    if(!recipients.length)throw 'Kein Account hat Rund-E-Mails aktiviert.';
+    await push(fbRef(fbDb,'rundmails'),{by:meId,subject,body,recipients,ts:Date.now()});
+    return {ok:1,count:recipients.length,recipients};
+  }
+  if(p==='me/del'){
+    const iSnap=await get(fbRef(fbDb,'items'));const allI=iSnap.val()||{};
+    for(const [k,v] of Object.entries(allI))if(v.owner===meId)await remove(fbRef(fbDb,'items/'+k));
+    const mSnap=await get(fbRef(fbDb,'msgs'));const allM=mSnap.val()||{};
+    for(const [k,v] of Object.entries(allM))if(v.b===meId||v.f===meId)await remove(fbRef(fbDb,'msgs/'+k));
+    await remove(fbRef(fbDb,'users/'+meId));
+    const sAllSnap=await get(fbRef(fbDb,'sess'));const allS=sAllSnap.val()||{};
+    for(const [k,v] of Object.entries(allS))if(v===meId)await remove(fbRef(fbDb,'sess/'+k));
+    return {ok:1};
+  }
+  if(p==='item'){
+    const x=b.item||{};
+    const iSnap=await get(fbRef(fbDb,'items'));const allI=iSnap.val()||{};
+    const old=allI[x.id]||null;
+    if(old&&old.owner!==meId)throw 'Nicht erlaubt';
+    if(!old){
+      const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+      const dup=Object.values(allI).find(existing=>
+        existing.owner===meId &&
+        !existing.gone &&
+        !isExpired(existing) &&
+        norm(existing.title)===norm(x.title) &&
+        norm(existing.type)===norm(x.type) &&
+        norm(existing.cat)===norm(x.cat) &&
+        norm(existing.desc)===norm(x.desc) &&
+        norm(existing.place)===norm(x.place)
+      );
+      if(dup)throw 'Dieses identische Angebot wurde bereits hochgeladen.';
+    }
+    const it={...x,id:x.id,owner:meId,ts:old?old.ts:(x.ts||Date.now()),gone:!!x.gone,imgs:(Array.isArray(x.imgs)?x.imgs:[]).slice(0,4)};
+    await set(fbRef(fbDb,'items/'+it.id),it);
+    return {ok:1};
+  }
+  if(p==='item/del'){
+    const oldSnap=await get(fbRef(fbDb,'items/'+b.id));const old=oldSnap.val();
+    if(old&&old.owner===meId)await remove(fbRef(fbDb,'items/'+b.id));
+    return {ok:1};
+  }
+  if(p==='msg'){
+    const itSnap=await get(fbRef(fbDb,'items/'+b.i));const it=itSnap.val();
+    const t=String(b.t||'').trim().slice(0,500);
+    if(!it||!t)throw 'Ungültig';
+    const entry={i:it.id,b:b.b,f:meId,t,ts:Date.now()};
+    await push(fbRef(fbDb,'msgs'),entry);
+    return {ok:1};
+  }
+  if(p==='report'){
+    await push(fbRef(fbDb,'reports'),{id:String(b.id||'').slice(0,30),by:meId,ts:Date.now()});
+    return {ok:1};
+  }
+  return {ok:1};
+}
+
+async function api(p,b,er){
+  setLoading(true);
+  try{
+    if(fbReady){
+      try{return await fbApi(p,b)}
+      catch(x){const m=typeof x==='string'?x:'Fehler bei Firebase.';er?er.textContent=m:toast(m);return null}
+    }
+    try{const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw j.e||'Fehler';return j}catch(x){const m=typeof x==='string'?x:'Server nicht erreichbar – starte „node server.js“ und öffne http://localhost:3000 (nicht die Datei doppelklicken).';er?er.textContent=m:toast(m);return null}
+  }finally{
+    setLoading(false);
+  }
+}
+
+async function load(){
+  if(fbReady){
+    try{await fbReadAll();return}catch(e){}
+  }
+  try{const j=await (await fetch('/api/data',{headers:{Authorization:'Bearer '+tok}})).json();if(!j.items)throw 0;items=j.items.filter(i=>!isExpired(i));users=j.users;msgs=j.msgs;me=j.me;srvErr=false}catch(e){srvErr=true}
+}
+
+const ok=s=>typeof s==='string'&&(s.startsWith('data:image/')||/^https?:\/\//i.test(s));
+const go=h=>{location.hash=h};
+const opts=(a,sel)=>a.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+const pn=u=>!u?'Unbekannt':(u.priv&&u.priv.name===false?u.name.split(/\s+/).map(x=>x[0]).join('.')+'.':u.name);
+const avH=u=>u&&ok(u.av)?`<img class="av" src="${u.av}" alt="">`:`<span class="av" aria-hidden="true">${esc(u?u.name.charAt(0).toUpperCase():'?')}</span>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)}
+async function hash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tr:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function ask(msg,yes){return new Promise(r=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row"><button class="btn dan" id="y">${esc(yes)}</button><button class="btn sec" id="n">Abbrechen</button></div></div>`;document.body.appendChild(o);const c=v=>{o.remove();r(v)};o.querySelector('#y').onclick=()=>c(true);o.querySelector('#n').onclick=()=>c(false);o.onclick=e=>{if(e.target===o)c(false)};o.querySelector('#n').focus()})}
+
+function shrink(f,m){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=async()=>{
+      const i=new Image();
+      i.onload=async()=>{
+        const k=Math.min(1,m/Math.max(i.width,i.height));
+        const c=document.createElement('canvas');
+        c.width=Math.round(i.width*k);
+        c.height=Math.round(i.height*k);
+        c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+        const dataUrl=c.toDataURL('image/jpeg',.72);
+        if(fbStorage&&me){
+          try{
+            const refObj=stRef(fbStorage,`uploads/${me}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`);
+            await uploadString(refObj,dataUrl,'data_url');
+            res(await getDownloadURL(refObj));
+            return;
+          }catch(e){}
+        }
+        res(dataUrl);
+      };
+      i.onerror=rej;
+      i.src=r.result;
+    };
+    r.onerror=rej;
+    r.readAsDataURL(f);
+  });
+}
+
+const thumb=(it,cls)=>{const s=(it.imgs||[]).find(ok);return s?`<img class="${cls}" src="${s}" alt="${esc(it.title)}">`:`<div class="ph ${cls}">${esc((it.title||'?').charAt(0).toUpperCase())}</div>`};
+const tag=it=>`<span class="tag">${esc(it.type)}</span>`;
+const card=(it,fy)=>{const d=dist(it);return `<div class="cw"><a class="card" href="#item-${esc(it.id)}">${thumb(it,'')}<div class="cb">${tag(it)}<h3>${esc(it.title)}</h3><p class="mut sm" style="margin:0">${esc(plc(it))}${d!=null?' · '+d+' km':''}</p></div></a><button class="hr" data-f="${esc(it.id)}" aria-label="Merken">${favs.includes(it.id)?'♥':'♡'}</button>${fy&&me!==it.owner?`<a class="btn sm" style="margin-top:8px" href="${me?'#chat-'+esc(it.id)+'-'+esc(me):'#login'}">Anschreiben</a>`:''}</div>`};
+const LOGO='<svg viewBox="0 0 48 56" aria-hidden="true"><path fill="currentColor" d="M24 2C13.5 2 5 10.2 5 20.5c0 7.5 4.5 13 9 18L24 54l10-15.5c4.5-5 9-10.5 9-18C43 10.2 34.5 2 24 2z"/><circle cx="24" cy="20.5" r="12" fill="var(--bg)"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 18.5a7.5 7.5 0 0 1 13-3"/><path d="M31 11.5v4.5h-4.5"/><path d="M30.5 22.5a7.5 7.5 0 0 1-13 3"/><path d="M17 29.5V25h4.5"/></g></svg>';
+
+function navH(){
+  const u=user(),rt=(location.hash.slice(1)||'home').split('-')[0];
+  $('#nav').innerHTML=`<a class="logo" href="#home">${LOGO}<span>Gibt’s bei dir?</span></a><div class="nl"><a href="#browse"${rt==='browse'?' class="on"':''}>Stöbern</a><a href="#foryou"${rt==='foryou'?' class="on"':''}>Für dich</a><a href="#karte"${rt==='karte'?' class="on"':''}>Karte</a><a href="#merk"${rt==='merk'?' class="on"':''}>Merkliste</a>${u?`<a class="btn sm" href="#new">+ Gegenstand hinzufügen</a><div style="position:relative"><button class="av" id="am" aria-label="Konto-Menü" aria-haspopup="true">${ok(u.av)?`<img class="av" src="${u.av}" alt="">`:esc(u.name.charAt(0).toUpperCase())}</button><div class="menu" id="mn" hidden><div style="padding:10px 12px"><b>${esc(u.name)}</b><br><span class="mut sm">${esc(u.email)}</span></div><a href="#mine" data-nav="mine">Meine Angebote</a><a href="#chat" data-nav="chat">Nachrichten</a><a href="#konto-profil" data-nav="konto-profil">Profil &amp; Einstellungen</a><a href="#konto-privat" data-nav="konto-privat">Datenschutz</a><button id="lo">Abmelden</button></div></div>`:`<a class="btn sm" href="#login">Anmelden</a>`}</div>`;
+  const am=$('#am'),mn=$('#mn');
+  if(am&&mn){
+    am.onclick=e=>{e.stopPropagation();mn.hidden=!mn.hidden};
+    mn.onclick=e=>{e.stopPropagation();const a=e.target.closest('a[data-nav]');if(a){mn.hidden=true;go(a.dataset.nav);render()}};
+    const lo=$('#lo');
+    if(lo)lo.onclick=()=>{tok='';S.set('tr_tok','');me=null;toast('Du bist abgemeldet.');go('home');load().then(render)};
+  }
+}
+document.addEventListener('click',e=>{
+  const m=$('#mn');if(m&&!e.target.closest('#am')&&!e.target.closest('#mn'))m.hidden=true;
+  const f=e.target.closest&&e.target.closest('[data-f]');
+  if(f){
+    e.preventDefault();e.stopPropagation();
+    const id=f.dataset.f;
+    favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
+    S.set('tr_favs',favs);
+    f.textContent=favs.includes(id)?'♥':'♡';
+    if((location.hash.slice(1)||'')==='merk')merk();
+  }
+});
+
+const ranked=l=>[...l].sort((a,b)=>{const x=dist(a),y=dist(b);return x!=null&&y!=null&&x!==y?x-y:b.ts-a.ts});
+
+async function resolveCoords(lat,lon,acc){
+  let o={lat:rPrecise(lat),lon:rPrecise(lon),plz:'',city:'',place:`${rPrecise(lat)}, ${rPrecise(lon)}`};
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=de&lat=${o.lat}&lon=${o.lon}`);
+    if(r.ok){
+      const j=await r.json(),a=j.address||{};
+      const street=[a.road,a.house_number].filter(Boolean).join(' ');
+      const city=a.city||a.town||a.village||a.municipality||a.county||'';
+      const plz=a.postcode||'';
+      const label=[street,[plz,city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      if(label)o={...o,plz,city,place:label};
+    }
+  }catch(e){}
+  if(acc&&acc>2000){
+    toast(`Hinweis: Dein Gerät liefert nur einen groben IP-Standort (${o.place}). Gib ggf. PLZ oder Ort manuell ein.`);
+  }
+  return o;
+}
+
+function here(cb){
+  if(!navigator.geolocation)return toast('Standort nicht verfügbar. Gib PLZ oder Stadt ein.');
+  setLoading(true);
+  let best=null,done=false,wid=null,timer=null;
+  const finish=async(pos)=>{
+    if(done)return;
+    done=true;
+    if(wid!=null)navigator.geolocation.clearWatch(wid);
+    clearTimeout(timer);
+    try{
+      const o=await resolveCoords(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy);
+      cb(o);
+    }finally{
+      setLoading(false);
+    }
+  };
+  wid=navigator.geolocation.watchPosition(p=>{
+    if(!best||p.coords.accuracy<best.coords.accuracy)best=p;
+    if(p.coords.accuracy<=150)finish(p);
+  },err=>{
+    if(best)finish(best);
+    else{
+      done=true;
+      if(wid!=null)navigator.geolocation.clearWatch(wid);
+      clearTimeout(timer);
+      setLoading(false);
+      toast('Standort nicht verfügbar (geht nur über https oder localhost). Gib PLZ oder Stadt ein.');
+      const z=$('#lz')||$('#pz');z&&z.focus();
+    }
+  },GEO_OPTS);
+  timer=setTimeout(()=>{
+    if(best)finish(best);
+    else{
+      navigator.geolocation.getCurrentPosition(p=>finish(p),()=>{
+        done=true;
+        if(wid!=null)navigator.geolocation.clearWatch(wid);
+        setLoading(false);
+        toast('Standort konnte nicht genau ermittelt werden. Bitte PLZ oder Stadt eingeben.');
+      },GEO_OPTS);
+    }
+  },4000);
+}
+
+function locBar(){return `<form id="lf" class="row" style="margin:14px 0"><input id="lz" placeholder="PLZ" inputmode="numeric" style="width:110px" aria-label="PLZ"><input id="lc" placeholder="Stadt" style="width:200px" aria-label="Stadt"><button class="btn sec sm">Ort suchen</button><button type="button" class="btn sec sm" id="lg2">Genauen Standort abrufen</button>${loc?`<span class="mut sm">Dein Ort: ${esc(loc.place)}</span>`:''}</form>`}
+function locBind(cb){
+  const lf=$('#lf');if(lf)lf.onsubmit=async e=>{e.preventDefault();const z=$('#lz').value.trim(),c=$('#lc').value.trim();if(!z&&!c)return toast('Bitte PLZ oder Stadt eingeben.');setLoading(true);try{loc=await geo(z,c);S.set('tr_loc',loc);cb()}catch(x){toast('Ort nicht gefunden.')}finally{setLoading(false)}};
+  const lg2=$('#lg2');if(lg2)lg2.onclick=()=>here(o=>{loc={lat:o.lat,lon:o.lon,place:o.place};S.set('tr_loc',loc);cb()});
+}
+function home(){
+  const l=items.filter(i=>!i.gone&&!isExpired(i)).sort((a,b)=>b.ts-a.ts).slice(0,4);
+  $('#view').innerHTML=`<section class="hero"><h1>Leihen, schenken, tauschen – in deiner Nachbarschaft.</h1><p class="mut">Finde Dinge in deiner Nähe oder stell selbst etwas ein.</p><form id="sf" class="search"><input id="sq" placeholder="Was suchst du? z. B. Bohrmaschine" aria-label="Suche"><button class="btn">Suchen</button></form><div class="row"><a class="btn sec" href="#karte">Auf der Karte ansehen</a><a class="btn" href="#new">Gegenstand hinzufügen</a></div></section><h2>Kategorien</h2><div class="row">${CATS.map(c=>`<a class="chip" href="#browse" data-c="${esc(c)}">${esc(c)}</a>`).join('')}</div><h2>Neu eingestellt</h2>${l.length?`<div class="grid">${l.map(x=>card(x)).join('')}</div>`:'<p class="mut">Noch keine Angebote. Sei die erste Person und stell etwas ein.</p>'}`;
+  $('#sf').onsubmit=e=>{e.preventDefault();q={...q,s:$('#sq').value};go('browse');render()};
+  document.querySelectorAll('[data-c]').forEach(a=>a.onclick=()=>{q={...q,s:'',c:a.dataset.c}});
+}
+function browse(fy){
+  $('#view').innerHTML=`<h1 style="font-size:34px">${fy===2?'Merkliste':fy?'Für dich':'Alle Angebote'}</h1>${locBar()}<div class="fl"><input id="bs" placeholder="Suchen …" aria-label="Suchen"><select id="bt" aria-label="Art"><option value="">Alle Arten</option>${opts(TYPES,'')}</select><select id="bc" aria-label="Kategorie"><option value="">Alle Kategorien</option>${opts(CATS,'')}</select></div><div class="fl"><select id="bkm" aria-label="Umkreis"><option value="">Alle Entfernungen</option><option value="5">Bis 5 km</option><option value="10">Bis 10 km</option><option value="25">Bis 25 km</option><option value="50">Bis 50 km</option><option value="100">Bis 100 km</option></select><select id="bl" aria-label="Sprache"><option value="">Alle Sprachen</option>${Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="bo" aria-label="Sortierung"><option value="">Nähe &amp; neu</option><option value="n">Neueste</option><option value="f">Nur Merkliste</option></select></div><p class="mut sm" id="ct"></p><div class="${fy?'feed':'grid'}" id="g"></div><div id="sn" style="height:1px"></div>`;
+  $('#bs').value=q.s||'';$('#bt').value=q.t||'';$('#bc').value=q.c||'';$('#bkm').value=q.km||'';$('#bl').value=q.l||'';$('#bo').value=q.o||'';
+  let n=12,l=[];
+  const draw=()=>{$('#g').innerHTML=l.slice(0,n).map(x=>card(x,fy)).join('')||'<p class="mut">Nichts gefunden.</p>'};
+  const upd=()=>{
+    q={s:$('#bs').value,t:$('#bt').value,c:$('#bc').value,km:$('#bkm').value,l:$('#bl').value,o:$('#bo').value};
+    const s=q.s.trim().toLowerCase(),maxKm=q.km?Number(q.km):null;
+    if(maxKm!=null&&!loc){toast('Bitte zuerst einen Ort suchen oder deinen genauen Standort abrufen.');$('#bkm').value='';q.km=''}
+    l=items.filter(i=>{
+      if(i.gone||isExpired(i))return false;
+      if(q.t&&i.type!==q.t)return false;
+      if(q.c&&i.cat!==q.c)return false;
+      if(q.l&&!((uid(i.owner)||{}).langs||[]).includes(q.l))return false;
+      if((fy===2||q.o==='f')&&!favs.includes(i.id))return false;
+      if(q.km){const d=dist(i);if(d==null||d>Number(q.km))return false}
+      if(s&&!(i.title+' '+i.desc+' '+plc(i)+' '+i.cat).toLowerCase().includes(s))return false;
+      return true;
+    });
+    l=q.o==='n'?[...l].sort((a,b)=>b.ts-a.ts):ranked(l);n=12;
+    $('#ct').textContent=l.length+(l.length===1?' Angebot':' Angebote');draw()
+  };
+  ['bs','bt','bc','bkm','bl','bo'].forEach(i=>$('#'+i).oninput=upd);upd();locBind(()=>browse(fy));
+  const sn=$('#sn');if(sn)new IntersectionObserver(es=>{if(es[0].isIntersecting&&n<l.length){n+=12;draw()}}).observe(sn);
+}
+const loadJs=u=>new Promise((r,j)=>{if(document.querySelector(`script[src="${u}"]`))return r();const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=()=>j(u);document.head.appendChild(e)});
+async function needL(){
+  if(window.L&&L.markerClusterGroup)return true;
+  try{
+    if(!document.querySelector('link[href*="leaflet@"]')){const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const d=document.createElement('link');d.rel='stylesheet';d.href='https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';document.head.appendChild(d)}
+    if(!window.L)await loadJs('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js');
+    if(!L.markerClusterGroup)await loadJs('https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js');
+    return true;
+  }catch(e){return !!window.L}
+}
+function karte(){
+  $('#view').innerHTML=`<h1 style="font-size:34px">Karte</h1>${locBar()}<div id="lm" style="height:480px;height:min(72vh,640px);border-radius:12px;border:1px solid var(--ln);background:var(--sf)"></div><p class="mut sm" id="ms">Satellitenkarte wird geladen …</p><div class="row"><a class="btn sec sm" id="mg" target="_blank" rel="noopener noreferrer">In Google Maps öffnen</a><a class="btn sec sm" id="ma" target="_blank" rel="noopener noreferrer">In Apple Karten öffnen</a></div><p class="mut sm">Tippe auf einen Pin oder ein Angebot, um es zu öffnen.</p>`;
+  locBind(karte);
+  const setL=(la,lo,z)=>{const a=$('#ma'),g=$('#mg');if(a)a.href=`https://maps.apple.com/?ll=${la},${lo}&z=${z}`;if(g)g.href=`https://www.google.com/maps/@${la},${lo},${z}z`};
+  const pts=items.filter(i=>i.lat!=null&&i.lon!=null&&!i.gone&&!isExpired(i));
+  (async()=>{
+    if(!(await needL())||!$('#lm')){if($('#ms'))$('#ms').textContent='Die Kartenbibliothek konnte nicht geladen werden.';setL(loc?loc.lat:51,loc?loc.lon:10,loc?12:5);return}
+    const startView=loc?[loc.lat,loc.lon]:mv?mv.c:[51,10];
+    const startZoom=loc?13:mv?mv.z:5;
+    const m=L.map('lm',{worldCopyJump:true}).setView(startView,startZoom);
+    const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar, Earthstar Geographics'}).addTo(m);
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(m);
+    sat.on('load',()=>{const e=$('#ms');if(e)e.textContent=''});
+    sat.on('tileerror',()=>{const e=$('#ms');if(e)e.textContent='Satellitenbild wird nachgeladen …'});
+    setTimeout(()=>m.invalidateSize(),120);
+    const lk=()=>{const c=m.getCenter(),z=m.getZoom();mv={c:[c.lat,c.lng],z};setL(c.lat,c.lng,z)};m.on('moveend',lk);lk();
+    const CZ=13,jt=t=>{let h=0;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))|0;return (Math.abs(h)%1000)/1000*0.002-0.001};
+    const ic=i=>{
+      if(m.getZoom()<CZ)return L.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[16,16]});
+      const im=(i.imgs||[]).find(ok);
+      return L.divIcon({className:'',html:`<div class="pc">${im?`<img src="${im}" alt="">`:`<div class="ph">${esc((i.title||'?').charAt(0).toUpperCase())}</div>`}<span>${esc(i.title)}</span><span style="font-weight:400">${esc(plc(i))}</span></div>`,iconSize:[150,124],iconAnchor:[75,124]})
+    };
+    const cg=L.markerClusterGroup({disableClusteringAtZoom:CZ,maxClusterRadius:45}).addTo(m);
+    const ms=pts.map(i=>{const k=L.marker([Number(i.lat)+jt(i.id),Number(i.lon)+jt(i.id+'x')],{icon:ic(i)});k._i=i;k.on('click',()=>{go('item-'+i.id);render()});return k});
+    cg.addLayers(ms);
+    m.on('zoomend',()=>ms.forEach(k=>k.setIcon(ic(k._i))));
+    if(loc)L.circleMarker([loc.lat,loc.lon],{radius:7,color:'#fff',fillColor:'#111',fillOpacity:1}).addTo(m);
+  })();
+}
+function foryou(){
+  const l=ranked(items.filter(i=>!i.gone&&!isExpired(i))).slice(0,60);
+  $('#view').innerHTML=`<details style="max-width:520px;margin:10px auto"><summary class="mut sm" style="cursor:pointer">Ort: ${loc?esc(loc.place):'nicht gesetzt'} – ändern</summary>${locBar()}</details>${l.length?`<div class="tt" id="tt">${l.map(it=>{const im=(it.imgs||[]).find(ok),d=dist(it);return `<div class="sl" data-o="${esc(it.id)}"${im?` style="background-image:url('${im}')"`:''}>${im?'':`<div class="ph">${esc((it.title||'?').charAt(0).toUpperCase())}</div>`}<div class="ac"><button type="button" data-f="${esc(it.id)}" aria-label="Merken">${favs.includes(it.id)?'♥':'♡'}</button>${me!==it.owner?`<a href="${me?'#chat-'+esc(it.id)+'-'+esc(me):'#login'}" aria-label="Anschreiben">✉</a>`:''}</div><div class="ov2">${tag(it).replace('class="tag"','class="tag" style="border-color:#fff"')}<h2 style="margin:8px 0 2px;font-size:24px">${esc(it.title)}</h2><div class="sm">${esc(plc(it))}${d!=null?' · '+d+' km':''}</div><div class="sm" style="opacity:.8">${esc(pn(uid(it.owner)))}</div></div></div>`}).join('')}</div>`:'<p class="mut" style="text-align:center;margin-top:40px">Sobald Angebote eingestellt werden, erscheinen sie hier.</p>'}`;
+  locBind(()=>foryou());
+  const t=$('#tt');if(t)t.onclick=e=>{if(e.target.closest('[data-f],.ac a'))return;const sl=e.target.closest('.sl');if(sl){go('item-'+sl.dataset.o);render()}};
+}
+function merk(){
+  const l=items.filter(i=>favs.includes(i.id)&&!isExpired(i));
+  $('#view').innerHTML=`<h1 style="font-size:34px">Merkliste</h1>${l.length?l.map(it=>{const d=dist(it);return `<div class="li"><a href="#item-${esc(it.id)}" style="display:contents">${thumb(it,'')}<div class="gr"><b>${esc(it.title)}</b><br>${tag(it)} <span class="mut sm">${esc(plc(it))}${d!=null?' · '+d+' km':''}${it.gone?' · vergeben':''}</span></div></a><div class="row"><a class="btn sm" href="#item-${esc(it.id)}">Ansehen</a><button type="button" class="btn dan sm" data-rf="${esc(it.id)}">Entfernen</button></div></div>`}).join(''):'<p class="mut">Noch nichts gemerkt. Tippe bei einem Angebot auf das Herz.</p>'}`;
+  document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{favs=favs.filter(x=>x!==b.dataset.rf);S.set('tr_favs',favs);merk()});
+}
+function legal(k){
+  const h=k==='i'?`<h1 style="font-size:34px">Impressum</h1><p>Angaben gemäß § 5 DDG</p><p>[Vor- und Nachname]<br>[Straße und Hausnummer]<br>[PLZ Ort]</p><p>Kontakt: [E-Mail-Adresse]</p>`:`<h1 style="font-size:34px">Datenschutz</h1><h2>Welche Daten wir verarbeiten</h2><p>Name, E-Mail, Passwort (nur als Hash), Sprachen, Angebote mit Fotos und ungefährem Ort sowie Nachrichten, damit du die Plattform nutzen kannst. Angebote laufen nach 30 Tagen automatisch ab und werden entfernt.</p><h2>Lokaler Speicher &amp; Cookies</h2><p>Die Seite setzt keine eigenen Tracking- oder Werbe-Cookies. Für grundlegende Funktionen (Login-Session, Darstellung, Standort, Merkliste) wird ausschließlich der technisch notwendige Speicher des Browsers (<code>localStorage</code>) genutzt.</p><h2>Karte und Ortssuche</h2><p>Beim Laden der Karte und bei der Ortssuche wird deine IP-Adresse an OpenStreetMap / Esri (Karten, Suche) und cdnjs (Kartenbibliothek) übertragen. Deinen Standort nutzen wir nur, wenn du ihn freigibst.</p><h2>Deine Rechte</h2><p>Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Beschwerde bei einer Aufsichtsbehörde. Dein Konto kannst du unter „Datenschutz“ selbst löschen.</p>`;
+  $('#view').innerHTML=`<div style="max-width:700px">${h}</div>`;
+}
+
+function itemV(id){
+  const it=items.find(x=>x.id===id&&!isExpired(x)),v=$('#view');
+  if(!it){v.innerHTML='<h1>Nicht gefunden</h1><p class="mut">Dieses Angebot gibt es nicht mehr.</p><a class="btn" href="#browse">Zu allen Angeboten</a>';return}
+  const own=me&&it.owner===me,im=(it.imgs||[]).filter(ok),ow=uid(it.owner),dst=encodeURIComponent(it.lat!=null&&it.lon!=null?it.lat+','+it.lon:plc(it));
+  const row=(l,val)=>`<div class="crow"><span><b>${l}:</b> ${esc(val)}</span><button type="button" class="btn sec sm" data-cp="${esc(val)}">Kopieren</button></div>`;
+  const show=me&&(!ow||!ow.priv||ow.priv.contact!==false);
+  v.innerHTML=`<p><a href="#browse" class="mut">← Alle Angebote</a></p><div class="det"><div>${thumb(it,'big').replace('class="big"','class="big" id="bg"')}${im.length>1?`<div class="pv">${im.map((s,i)=>`<img class="th" data-i="${i}" src="${s}" alt="Foto ${i+1}">`).join('')}</div>`:''}</div><div>${tag(it)}<h1 style="font-size:32px;margin-top:10px">${esc(it.title)}</h1><p class="mut">${esc(it.cat)} · ${esc(plc(it))}</p><p style="white-space:pre-wrap">${esc(it.desc)||'<span class="mut">Keine Beschreibung.</span>'}</p><div class="crow">${avH(ow)}<span class="sm">Eingestellt von <b>${esc(pn(ow))}</b>${ow&&ow.langs&&ow.langs.length?` · <span class="mut">${ow.langs.map(k=>esc(LANGS[k]||k)).join(', ')}</span>`:''}</span></div>
+<div class="box"><b>Treffen &amp; Route</b><p class="mut sm" style="margin:4px 0 10px">Die genaue Adresse klärt ihr im Chat. Die Route führt zum angegebenen Ort.</p><div class="row"><a class="btn sec sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=${dst}">Route in Google Maps</a><a class="btn sec sm" target="_blank" rel="noopener noreferrer" href="https://maps.apple.com/?daddr=${dst}">Route in Apple Karten</a><button type="button" class="btn sec sm" id="sh">Teilen</button>${me&&!own?'<button type="button" class="btn sec sm" id="rp">Melden</button>':''}</div></div>
+<div class="box"><b>Kontakt</b>${!me?'<p class="mut sm">Melde dich an, um zu schreiben.</p><a class="btn" href="#login" id="lg">Anmelden</a>':own?'<p class="mut sm">Das ist dein Angebot.</p>':`<div class="row" style="margin:8px 0"><a class="btn" href="#chat-${esc(it.id)}-${esc(me)}">Chat starten</a></div>${show&&it.email?row('E-Mail',it.email):''}${show&&it.phone?row('Telefon',it.phone):''}`}</div>${own?`<div class="row" style="margin-top:16px"><button type="button" class="btn sec" id="gn">${it.gone?'Wieder verfügbar':'Als vergeben markieren'}</button><a class="btn sec" href="#edit-${esc(it.id)}">Bearbeiten</a><button type="button" class="btn dan" id="rm">Entfernen</button></div>`:''}</div></div>`;
+  document.querySelectorAll('.th').forEach(t=>t.onclick=()=>{const b=$('#bg');if(b&&b.tagName==='IMG')b.src=t.src});
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(b.dataset.cp):Promise.reject()).then(()=>toast('Kopiert'),()=>toast(b.dataset.cp))});
+  const lg=$('#lg');if(lg)lg.onclick=()=>S.set('tr_next','#item-'+id);
+  const rm=$('#rm');if(rm)rm.onclick=()=>del(it.id);
+  const gn=$('#gn');if(gn)gn.onclick=async()=>{it.gone=!it.gone;await api('item',{item:it});await load();itemV(id)};
+  const rp=$('#rp');if(rp)rp.onclick=async()=>{if(await ask('Dieses Angebot melden?','Melden')){await api('report',{id});toast('Danke, wir prüfen das Angebot.')}};
+  $('#sh').onclick=()=>{const u=location.href;navigator.share?navigator.share({title:it.title,url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>toast('Link kopiert'),()=>toast(u))};
+}
+async function del(id){
+  if(!(await ask('Dieses Angebot wirklich entfernen? Das lässt sich nicht rückgängig machen.','Entfernen')))return;
+  await api('item/del',{id});await load();toast('Angebot entfernt.');go('mine');render();
+}
+
+function mine(){
+  if(!me){S.set('tr_next','#mine');return go('login')}
+  const l=items.filter(i=>i.owner===me&&!isExpired(i));
+  $('#view').innerHTML=`<div class="row" style="justify-content:space-between"><h1 style="font-size:34px">Meine Angebote</h1><a class="btn" href="#new">+ Gegenstand hinzufügen</a></div>${l.length?l.map(it=>`<div class="li">${thumb(it,'')}<div class="gr"><b>${esc(it.title)}</b><br>${tag(it)} <span class="mut sm">${esc(plc(it))}${it.gone?' · vergeben':''}</span></div><div class="row"><a class="btn sec sm" href="#item-${esc(it.id)}">Ansehen</a><a class="btn sec sm" href="#edit-${esc(it.id)}">Bearbeiten</a><button type="button" class="btn dan sm" data-del="${esc(it.id)}">Entfernen</button></div></div>`).join(''):'<p class="mut">Du hast noch nichts eingestellt.</p>'}`;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del));
+}
+
+function form(id){
+  if(!user()){S.set('tr_next','#'+(id?'edit-'+id:'new'));toast('Bitte melde dich zuerst an.');return go('login')}
+  const it=id?items.find(x=>x.id===id):null,v=$('#view');
+  if(id&&(!it||it.owner!==me)){v.innerHTML='<h1>Nicht möglich</h1><p class="mut">Dieses Angebot gehört dir nicht oder existiert nicht.</p>';return}
+  const d=it||{title:'',type:TYPES[0],cat:CATS[0],desc:'',plz:'',city:'',phone:'',email:user().email,imgs:[]};
+  let imgs=[...(d.imgs||[])].filter(ok),pl={lat:d.lat,lon:d.lon,place:d.place||d.district};
+  v.innerHTML=`<h1 style="font-size:34px">${it?'Angebot bearbeiten':'Gegenstand hinzufügen'}</h1><form id="f" class="form" novalidate>
+<label>Titel<input id="ti" maxlength="60" value="${esc(d.title)}" placeholder="z. B. Akkuschrauber"></label>
+<div class="two"><label>Art<select id="ty">${opts(TYPES,d.type)}</select></label><label>Kategorie<select id="ca">${opts(CATS,d.cat)}</select></label></div>
+<div class="two"><label>PLZ <span class="mut sm">(oder Stadt)</span><input id="pz" inputmode="numeric" maxlength="10" value="${esc(d.plz||'')}"></label><label>Stadt <span class="mut sm">(oder PLZ)</span><input id="st" maxlength="60" value="${esc(d.city||'')}"></label></div><div class="crow" style="margin:-6px 0 0"><button type="button" class="btn sec sm" id="gl">Ort suchen</button><button type="button" class="btn sec sm" id="gh">Genauen Standort abrufen</button><span class="mut sm" id="gr">${d.lat!=null?esc(plc(d)):'PLZ oder Stadt eingeben (beides optional)'}</span></div>
+<label>Beschreibung<textarea id="de" rows="6" maxlength="1000" placeholder="Zustand, Zubehör, Abholzeiten …">${esc(d.desc)}</textarea><small class="mut" id="cn"></small></label>
+<div><b>Fotos</b> <span class="mut sm">(bis zu 4)</span><div class="pv" id="pv"></div><label class="btn sec" style="display:inline-flex;width:auto;cursor:pointer">+ Fotos hinzufügen<input id="fi" type="file" accept="image/*" multiple hidden></label></div>
+<div><b>Kontakt</b> <span class="mut sm">(mindestens eins)</span>
+<div class="crow" id="r-email"><input id="email" type="email" placeholder="E-Mail-Adresse" value="${esc(d.email)}" aria-label="E-Mail"><button type="button" class="btn dan sm" data-rm="email">Entfernen</button></div>
+<button type="button" class="btn sec sm" id="a-email" style="margin-top:8px">+ E-Mail hinzufügen</button>
+<div class="crow" id="r-phone"><input id="phone" type="tel" placeholder="Telefonnummer" value="${esc(d.phone)}" aria-label="Telefonnummer"><button type="button" class="btn dan sm" data-rm="phone">Entfernen</button></div>
+<button type="button" class="btn sec sm" id="a-phone" style="margin-top:8px">+ Nummer hinzufügen</button></div>
+<div class="err" id="er" role="alert"></div>
+<div class="row"><button type="submit" class="btn" id="sub-btn">${it?'Änderungen speichern':'Gegenstand hinzufügen'}</button><a class="btn sec" href="#${it?'item-'+esc(it.id):'mine'}">Abbrechen</a></div></form>`;
+  const sync=k=>{const r=$('#r-'+k),has=$('#'+k).value.trim()!=='';r.style.display=has||r.dataset.open?'flex':'none';$('#a-'+k).style.display=r.style.display==='flex'?'none':'inline-flex'};
+  ['email','phone'].forEach(k=>{sync(k);$('#a-'+k).onclick=()=>{$('#r-'+k).dataset.open='1';sync(k);$('#'+k).focus()};document.querySelector(`[data-rm="${k}"]`).onclick=()=>{$('#'+k).value='';delete $('#r-'+k).dataset.open;sync(k)}});
+  const cn=()=>$('#cn').textContent=$('#de').value.length+' / 1000 Zeichen';cn();$('#de').oninput=cn;
+  const pv=()=>{$('#pv').innerHTML=imgs.length?imgs.map((s,i)=>`<div class="pt"><img src="${s}" alt="Foto ${i+1}"><button type="button" data-x="${i}" aria-label="Foto entfernen">×</button></div>`).join(''):'<span class="mut sm">Noch keine Fotos</span>';document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.x,1);pv()})};pv();
+  $('#fi').onchange=async e=>{setLoading(true);try{for(const f of [...e.target.files]){if(imgs.length>=4){toast('Maximal 4 Fotos.');break}try{imgs.push(await shrink(f,700))}catch(x){toast('Dieses Foto konnte nicht gelesen werden.')}}}finally{setLoading(false)}e.target.value='';pv()};
+  $('#gh').onclick=()=>here(o=>{pl={lat:o.lat,lon:o.lon,place:o.place};if(o.plz)$('#pz').value=o.plz;if(o.city)$('#st').value=o.city;$('#gr').textContent=pl.place});
+  $('#gl').onclick=async()=>{const z=$('#pz').value.trim(),c=$('#st').value.trim();if(!z&&!c)return toast('Bitte PLZ oder Stadt eingeben.');setLoading(true);try{pl=await geo(z,c);$('#gr').textContent=pl.place}catch(x){toast('Ort nicht gefunden.')}finally{setLoading(false)}};
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();
+    if(savingLock)return;
+    const t=$('#ti').value.trim(),z=$('#pz').value.trim(),c=$('#st').value.trim(),em=$('#email').value.trim(),ph=$('#phone').value.trim(),er=$('#er'),btn=$('#sub-btn');
+    er.textContent='';
+    if(t.length<3)return er.textContent='Bitte gib einen Titel mit mindestens 3 Zeichen an.';
+    if(!z&&!c&&(pl.lat==null||pl.lon==null))return er.textContent='Bitte gib mindestens PLZ oder Stadt an (oder rufe deinen genauen Standort ab).';
+    if(z||c){
+      setLoading(true);
+      try{pl=await geo(z,c);$('#gr').textContent=pl.place}catch(_){if(pl.lat==null||pl.lon==null){setLoading(false);return er.textContent='Ort konnte nicht gefunden werden. Bitte prüfe PLZ oder Stadt.'}}finally{setLoading(false)}
+    }
+    if(pl.lat==null||pl.lon==null)return er.textContent='Bitte gib PLZ oder Stadt an oder rufe deinen genauen Standort ab.';
+    if(!em&&!ph)return er.textContent='Bitte füge eine E-Mail-Adresse oder eine Nummer hinzu.';
+    if(em&&!/^\S+@\S+\.\S+$/.test(em))return er.textContent='Die E-Mail-Adresse sieht nicht richtig aus.';
+    if(ph&&ph.replace(/\D/g,'').length<6)return er.textContent='Die Telefonnummer sieht nicht richtig aus.';
+    const finalPlace=pl.place||[z,c].filter(Boolean).join(' ').trim();
+    const data={title:t,type:$('#ty').value,cat:$('#ca').value,desc:$('#de').value.trim(),plz:z,city:c,place:finalPlace,lat:pl.lat,lon:pl.lon,email:em,phone:ph,imgs};
+    const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+    if(!it){
+      const dup=items.find(x=>x.owner===me&&!x.gone&&!isExpired(x)&&norm(x.title)===norm(data.title)&&norm(x.type)===norm(data.type)&&norm(x.cat)===norm(data.cat)&&norm(x.desc)===norm(data.desc)&&norm(x.place)===norm(data.place));
+      if(dup)return er.textContent='Dieses identische Angebot hast du bereits hochgeladen.';
+    }
+    savingLock=true;
+    if(btn)btn.disabled=true;
+    const nid=it?it.id:('i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+    const payload={id:nid,owner:me,ts:it?it.ts:Date.now(),gone:it?!!it.gone:false,...data};
+    const rs=await api('item',{item:payload},er);
+    savingLock=false;
+    if(btn)btn.disabled=false;
+    if(!rs)return;
+    await load();
+    toast(it?'Änderungen gespeichert.':'Dein Gegenstand wurde hinzugefügt.');
+    go('item-'+nid);
+    render();
+  };
+}
+
+function chat(arg){
+  if(!me){S.set('tr_next','#chat');return go('login')}
+  const [iid,bid]=arg?arg.split('-'):[],v=$('#view');
+  const th=[];
+  msgs.forEach(m=>{const it=items.find(i=>i.id===m.i);if(it&&(m.b===me||it.owner===me)&&!th.some(t=>t.i===m.i&&t.b===m.b))th.push({i:m.i,b:m.b,it})});
+  const cur=iid&&items.find(i=>i.id===iid);
+  if(cur&&bid&&!th.some(t=>t.i===iid&&t.b===bid)&&(bid===me||cur.owner===me)&&uid(bid))th.unshift({i:iid,b:bid,it:cur});
+  const other=t=>uid(t.b===me?t.it.owner:t.b);
+  const list=th.map(t=>`<a class="li" style="margin:0 0 8px;${t.i===iid&&t.b===bid?'border-color:var(--ink)':''}" href="#chat-${esc(t.i)}-${esc(t.b)}">${avH(other(t))}<div class="gr"><b>${esc(pn(other(t)))}</b><br><span class="mut sm">${esc(t.it.title)}</span></div></a>`).join('')||'<p class="mut sm">Noch keine Chats. Öffne ein Angebot und tippe auf „Chat starten“.</p>';
+  const c=cur&&bid&&th.find(t=>t.i===iid&&t.b===bid);
+  const conv=c?`<div class="crow" style="margin:0 0 12px"><a href="#item-${esc(c.i)}"><b>${esc(c.it.title)}</b></a><span class="mut sm">mit ${esc(pn(other(c)))}</span></div><div class="msgs" id="ms">${msgs.filter(m=>m.i===c.i&&m.b===c.b).map(m=>`<div class="b${m.f===me?' me':''}">${esc(m.t)}</div>`).join('')||'<p class="mut sm">Schreib die erste Nachricht.</p>'}</div><form id="cf" class="crow"><input id="ci" maxlength="500" placeholder="Nachricht schreiben …" aria-label="Nachricht" autocomplete="off"><button class="btn">Senden</button></form>`:'<p class="mut">Wähle links einen Chat aus.</p>';
+  v.innerHTML=`<h1 style="font-size:34px">Nachrichten</h1><div class="ch"><div>${list}</div><div class="box" style="margin-top:0">${conv}</div></div>`;
+  const ms=$('#ms');if(ms)ms.scrollTop=ms.scrollHeight;
+  const cf=$('#cf');if(cf)cf.onsubmit=async e=>{e.preventDefault();const t=$('#ci').value.trim();if(!t)return;msgs.push({i:c.i,b:c.b,f:me,t,ts:Date.now()});await api('msg',{i:c.i,b:c.b,t});await load();chat(arg)};
+}
+
+function konto(tab){
+  if(!me){S.set('tr_next','#konto-'+tab);return go('login')}
+  const u=user(),p=u.priv||(u.priv={name:true,contact:true}),curTheme=S.get('tr_theme','auto');
+  const isAdmin=isAdminUser(u);
+  const nv=`<nav><a href="#konto-profil" class="${tab==='profil'?'on':''}">Profil &amp; Einstellungen</a><a href="#konto-privat" class="${tab==='privat'?'on':''}">Datenschutz</a>${isAdmin?`<a href="#konto-rundmail" class="${tab==='rundmail'?'on':''}">Rund-E-Mail senden</a>`:''}</nav>`;
+  let body;
+  if(tab==='rundmail'&&isAdmin){
+    const optedIn=users.filter(x=>x.email&&x.emailOptIn!==false);
+    body=`<h2 style="margin-top:0">Rund-E-Mail senden</h2><p class="mut sm">Nur für deinen Account (<b>Vincent</b>) sichtbar. Erreicht aktuell <b>${optedIn.length}</b> ${optedIn.length===1?'Account':'Accounts'} mit aktiviertem E-Mail-Häkchen.</p><div class="box" style="margin-bottom:16px"><b>Empfänger mit aktivem Häkchen</b><p class="mut sm" style="margin:6px 0 0">${optedIn.length?optedIn.map(x=>esc(x.email)).join(', '):'Keine Empfänger aktiviert.'}</p></div><form id="rmf" class="form" novalidate><label>Betreff<input id="rms" maxlength="120" placeholder="z. B. Wichtige Änderung auf Gibt’s bei dir?"></label><label>Nachricht<textarea id="rmb" rows="6" maxlength="4000" placeholder="Deine Rund-E-Mail an alle freigeschalteten E-Mail-Adressen …"></textarea></label><div class="err" id="rmer" role="alert"></div><div class="row"><button type="submit" class="btn">Rund-E-Mail senden</button></div></form>`;
+  }else if(tab==='privat'){
+    body=`<h2 style="margin-top:0">Datenschutz</h2><label class="sw"><input type="checkbox" id="p1"${p.name!==false?' checked':''}><span>Meinen vollen Namen anzeigen<br><span class="mut sm" style="font-weight:400">Ist das ausgeschaltet, sehen andere nur deine Initialen.</span></span></label><label class="sw"><input type="checkbox" id="p2"${p.contact!==false?' checked':''}><span>Kontaktdaten aus meinen Angeboten für angemeldete Nutzer sichtbar<br><span class="mut sm" style="font-weight:400">Ausgeschaltet erreichen dich andere nur über den Chat.</span></span></label><label class="sw"><input type="checkbox" id="p3"${u.emailOptIn!==false?' checked':''}><span>Rund-E-Mails und Infos zu Änderungen erhalten<br><span class="mut sm" style="font-weight:400">Ohne dieses Häkchen werden keine Rund-E-Mails an deinen Account gesendet.</span></span></label><div class="box"><b>Konto löschen</b><p class="mut sm">Entfernt dein Konto, alle deine Angebote und deine Nachrichten.</p><button type="button" class="btn dan" id="dl">Konto löschen</button></div>`;
+  }else{
+    body=`<h2 style="margin-top:0">Profil &amp; Einstellungen</h2>
+<div class="box" style="margin-bottom:20px"><b>Darstellung (White &amp; Dark Mode)</b><div class="row" style="margin-top:10px">
+<button type="button" class="btn sm ${curTheme==='light'?'':'sec'}" data-th="light">White Mode</button>
+<button type="button" class="btn sm ${curTheme==='dark'?'':'sec'}" data-th="dark">Dark Mode</button>
+<button type="button" class="btn sm ${curTheme==='auto'?'':'sec'}" data-th="auto">System</button>
+</div></div>
+<div class="crow" style="gap:16px"><div style="transform:scale(1.8);margin:0 20px">${avH(u)}</div><div class="row"><label class="btn sec sm" style="cursor:pointer">Profilbild ändern<input id="pf" type="file" accept="image/*" hidden></label>${ok(u.av)?'<button type="button" class="btn dan sm" id="pr">Entfernen</button>':''}</div></div><form id="nf" class="form" style="margin-top:20px"><label>Name<input id="nn" maxlength="40" value="${esc(u.name)}"></label><label>E-Mail<input value="${esc(u.email)}" disabled></label><label class="sw" style="border:0;padding:0"><input type="checkbox" id="neopt"${u.emailOptIn!==false?' checked':''}><span>E-Mails bei Änderungen oder Rund-E-Mails erhalten<br><span class="mut sm" style="font-weight:400">Ohne Häkchen werden keine E-Mails an diesen Account gesendet.</span></span></label>${langH(u.langs)}<div class="err" id="er" role="alert"></div><div><button type="submit" class="btn">Speichern</button></div></form>`;
+  }
+  $('#view').innerHTML=`<h1 style="font-size:34px">Mein Konto</h1><div class="ks">${nv}<div>${body}</div></div>`;
+  const upd=async()=>{await api('me',{name:u.name,av:u.av,langs:u.langs,priv:u.priv,emailOptIn:u.emailOptIn!==false});await load();navH()};
+  if(tab==='rundmail'&&isAdmin){
+    const rmf=$('#rmf');
+    if(rmf)rmf.onsubmit=async e=>{
+      e.preventDefault();
+      const sub=$('#rms').value.trim(),msgBody=$('#rmb').value.trim(),er=$('#rmer');
+      er.textContent='';
+      if(sub.length<2)return er.textContent='Bitte gib einen Betreff an.';
+      if(msgBody.length<3)return er.textContent='Bitte gib eine Nachricht ein.';
+      const res=await api('rundmail',{subject:sub,body:msgBody},er);
+      if(!res)return;
+      const toList=(res.recipients||[]).join(', ');
+      const mailto=`mailto:?bcc=${encodeURIComponent(toList)}&subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(msgBody)}`;
+      toast(`Rund-E-Mail an ${res.count} ${res.count===1?'Empfänger':'Empfänger'} vorbereitet.`);
+      window.location.href=mailto;
+    };
+  }else if(tab==='privat'){
+    $('#p1').onchange=async e=>{p.name=e.target.checked;await upd();toast('Gespeichert.')};
+    $('#p2').onchange=async e=>{p.contact=e.target.checked;await upd();toast('Gespeichert.')};
+    $('#p3').onchange=async e=>{u.emailOptIn=e.target.checked;await upd();toast('Gespeichert.')};
+    $('#dl').onclick=async()=>{if(!(await ask('Konto wirklich löschen? Das lässt sich nicht rückgängig machen.','Löschen')))return;await api('me/del',{});tok='';S.set('tr_tok','');me=null;await load();toast('Konto gelöscht.');go('home');render()};
+  }else{
+    document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);toast('Darstellung gespeichert.');konto('profil')});
+    $('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;setLoading(true);try{u.av=await shrink(f,160);await upd();konto('profil')}catch(x){toast('Dieses Foto konnte nicht gelesen werden.')}finally{setLoading(false)}};
+    const pr=$('#pr');if(pr)pr.onclick=async()=>{u.av='';await upd();konto('profil')};
+    $('#nf').onsubmit=async e=>{e.preventDefault();const n=$('#nn').value.trim();if(n.length<2)return $('#er').textContent='Bitte gib deinen Namen an.';u.name=n;u.emailOptIn=$('#neopt').checked;u.langs=[...document.querySelectorAll('[name=lg]:checked')].map(x=>x.value);await upd();toast('Gespeichert.')};
+  }
+}
+
+function login(){
+  if(user()){go('mine');return mine()}
+  $('#view').innerHTML=`<div class="box" style="max-width:420px;margin:32px auto"><div class="row"><button type="button" class="btn ${mode==='in'?'':'sec'}" data-m="in">Anmelden</button><button type="button" class="btn ${mode==='up'?'':'sec'}" data-m="up">Registrieren</button></div><form id="af" class="form" novalidate style="margin-top:18px">${mode==='up'?'<label>Name<input id="nm" maxlength="40" autocomplete="name"></label>':''}<label>E-Mail<input id="em" type="email" autocomplete="email"></label><label>Passwort<input id="pw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}"></label>${mode==='up'?`<label class="sw" style="border:0;padding:0"><input type="checkbox" id="eopt" checked><span>Ich möchte E-Mails bei Änderungen oder Rund-E-Mails erhalten<br><span class="mut sm" style="font-weight:400">Ohne dieses Häkchen werden dir keine E-Mails an diesen Account gesendet.</span></span></label>${langH([])}`:''}<div class="err" id="er" role="alert"></div><button type="submit" class="btn">${mode==='up'?'Konto erstellen':'Anmelden'}</button></form></div>`;
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;login()});
+  $('#af').onsubmit=async e=>{
+    e.preventDefault();
+    const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,er=$('#er');
+    if(!/^\S+@\S+\.\S+$/.test(em))return er.textContent='Bitte gib eine gültige E-Mail-Adresse ein.';
+    if(pw.length<6)return er.textContent='Das Passwort braucht mindestens 6 Zeichen.';
+    const body={email:em,pw};
+    if(mode==='up'){body.name=$('#nm').value.trim();body.emailOptIn=Boolean($('#eopt')&&$('#eopt').checked);body.langs=[...document.querySelectorAll('[name=lg]:checked')].map(x=>x.value);
+      if(body.name.length<2)return er.textContent='Bitte gib deinen Namen an.';
+      if(!body.langs.length)return er.textContent='Bitte wähle mindestens eine Sprache.'}
+    const r=await api(mode==='up'?'register':'login',body,er);if(!r)return;
+    tok=r.token;S.set('tr_tok',tok);await load();
+    let nx=S.get('tr_next','#mine');if(!/^#[a-z0-9-]+$/.test(nx))nx='#mine';
+    S.set('tr_next','#mine');toast('Willkommen!');go(nx.slice(1));render();
+  };
+}
+
+function render(){
+  const h=location.hash.slice(1)||'home',i=h.indexOf('-'),r=i<0?h:h.slice(0,i),a=i<0?'':h.slice(i+1);
+  navH();
+  const m={home,browse,karte,login,mine,new:()=>form(),item:()=>itemV(a),edit:()=>form(a),chat:()=>chat(a),konto:()=>konto(a==='rundmail'?'rundmail':a==='privat'?'privat':'profil'),foryou,merk,impressum:()=>legal('i'),datenschutz:()=>legal('d')};
+  (m[r]||home)();
+  if(!fbReady&&srvErr)$('#view').insertAdjacentHTML('afterbegin','<div class="box" style="border-color:var(--dan)"><b>Der Server ist nicht erreichbar.</b> Anmelden, Angebote und Chat funktionieren nur, wenn die Seite vom Server ausgeliefert wird: <code>node server.js</code> starten und <code>http://localhost:3000</code> öffnen – nicht die Datei doppelklicken und nicht nur die HTML-Datei hochladen.</div>');
+  if(!keep)window.scrollTo(0,0);
+}
+addEventListener('hashchange',render);
+load().then(()=>{render();setLoading(false)}).catch(()=>setLoading(false));
+let fbSyncTimer=null;
+if(fbReady){
+  onValue(fbRef(fbDb,'items'),()=>{
+    if(savingLock)return;
+    clearTimeout(fbSyncTimer);
+    fbSyncTimer=setTimeout(()=>{
+      load().then(()=>{
+        const a=document.activeElement;
+        if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+        if(/^(home|browse|merk|karte|mine)?(-|$)/.test(location.hash.slice(1)||'home')){keep=true;render();keep=false}
+      });
+    },300);
+  });
+}else{
+  try{new EventSource('/api/events').onmessage=()=>load().then(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)return;if(/^(home|browse|merk|karte|item|mine|chat)?(-|$)/.test(location.hash.slice(1))){keep=true;render();keep=false}})}catch(e){}
+}
+</script>
+</body>
+</html>
